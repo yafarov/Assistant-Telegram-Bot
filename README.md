@@ -2,7 +2,7 @@
 
 AI-бот для личных Telegram-переписок, который может отвечать людям вместо вас.
 
-После обновлений Telegram Business появилась возможность подключать бота к личным чатам профиля. Этот проект использует эту возможность: бот получает входящие сообщения, понимает контекст владельца и отвечает так, будто пишет сам человек. В него можно загрузить личность, стиль общения, факты о себе и правила поведения — всё это хранится в `bot_profile.json` и используется как контекст для AI.
+После обновлений Telegram Business появилась возможность подключать бота к личным чатам профиля. Этот проект использует эту возможность: бот получает входящие сообщения, понимает контекст владельца и отвечает так, будто пишет сам человек. В него можно загрузить личность, стиль общения, факты о себе и правила поведения — всё это хранится локально в `bot_profile.json` и используется как контекст для AI.
 
 Проще говоря: это персональный Telegram-ассистент, который помогает не терять диалоги, поддерживать переписку и отвечать людям в вашем стиле.
 
@@ -20,7 +20,7 @@ AI-бот для личных Telegram-переписок, который мож
 - защита от ответов на сообщения владельца business connection
 - проверка `can_reply`, disabled connection, paused chat, cooldown и daily limit
 - отправка одного или двух Telegram-сообщений в ответ на одно входящее
-- контекст личности и стиля через `bot_profile.json`
+- локальный контекст личности и стиля через `bot_profile.json`
 
 ## Как это работает
 
@@ -59,7 +59,7 @@ sendMessage + business_connection_id
 Клонировать репозиторий:
 
 ```powershell
-git clone https://github.com/yafarov/Assistant-Telegram-Bot.git
+git clone https://github.com/<owner>/Assistant-Telegram-Bot.git
 cd Assistant-Telegram-Bot
 ```
 
@@ -67,6 +67,12 @@ cd Assistant-Telegram-Bot
 
 ```powershell
 Copy-Item .env.example .env
+```
+
+Создать локальный файл контекста из безопасного примера:
+
+```powershell
+Copy-Item bot_profile.example.json bot_profile.json
 ```
 
 Заполнить минимум два значения:
@@ -214,12 +220,13 @@ python -m tg_profile_automation delete-webhook
 
 На поведение AI влияют:
 
-- `bot_profile.json` — личность, стиль, знания и safety rules
+- `bot_profile.json` — локальная личность, стиль, знания и safety rules
+- `bot_profile.example.json` — обезличенный пример структуры профиля для репозитория
 - `tg_profile_automation/profile.py` — загрузка контекста
 - `tg_profile_automation/ai_client.py` — prompt building, OpenRouter client, sanitize reply
 - `tg_profile_automation/responder.py` — подготовка одного или двух сообщений
 
-`bot_profile.json` не является базой шаблонных ответов. Это только фоновый контекст для AI.
+`bot_profile.json` не является базой шаблонных ответов. Это только фоновый контекст для AI. Файл `bot_profile.json` добавлен в `.gitignore`, потому в нем обычно хранятся личные данные. В репозиторий добавляется только `bot_profile.example.json`.
 
 ## Структура проекта
 
@@ -230,7 +237,7 @@ tg_profile_automation/
   dispatcher.py     # маршрутизация Telegram updates
   responder.py      # should_reply и render_replies
   ai_client.py      # OpenRouter client и prompt
-  profile.py        # загрузка bot_profile.json
+  profile.py        # загрузка локального bot_profile.json
   storage.py        # SQLite
   telegram_api.py   # Telegram Bot API wrapper
 
@@ -239,7 +246,7 @@ tests/
   test_dispatcher.py
   test_telegram_api.py
 
-bot_profile.json
+bot_profile.example.json
 .env.example
 README.md
 ```
@@ -289,6 +296,7 @@ OpenRouter недоступен или вернул пустой ответ
 Не коммитить:
 
 - `.env`
+- `bot_profile.json`
 - `bot.sqlite3`
 - `*.log`
 - реальные API keys и Telegram tokens

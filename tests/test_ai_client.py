@@ -125,8 +125,8 @@ class AiClientTests(unittest.TestCase):
 
     def test_split_reply_messages_uses_separator_line(self):
         self.assertEqual(
-            split_reply_messages("ниче, рилсы смотрю\n---\nа ты че?"),
-            ["ниче, рилсы смотрю", "а ты че?"],
+            split_reply_messages("первое сообщение\n---\nвторое сообщение"),
+            ["первое сообщение", "второе сообщение"],
         )
 
     def test_sanitize_reply_keeps_at_most_two_messages(self):

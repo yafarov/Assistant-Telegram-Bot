@@ -4,6 +4,7 @@ __pycache__/
 *.db
 *.log
 .env
+bot_profile.json
 .venv/
 venv/
 .pytest_cache/
